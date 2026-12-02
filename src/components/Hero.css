@@ -4,8 +4,7 @@
   background:
     linear-gradient(to right, rgba(15, 16, 32, 0.045) 1px, transparent 1px) 0 0 / 80px 80px,
     var(--paper);
-  --open: min(675px, 52vw); /* 열린 프로젝트 카드 폭(16:9) */
-  --wave-h: calc(var(--open) * 9 / 16);
+  --wave-h: calc(min(675px, 52vw) * 9 / 16); /* 오브젝트 영역 높이(기존 음파 영역과 동일) */
 }
 
 .hero__inner {
@@ -100,217 +99,144 @@
   color: var(--accent);
 }
 
-/* ───── 음파 ─────
-   flex 배치: 프로젝트 선이 넓어지면 좌우 선들이 밀려납니다. */
-.hero__wave {
-  display: flex;
-  align-items: stretch;
+/* ───── 선 오브젝트 ─────
+   데스크톱: 타이틀·버튼 위치는 그대로 두고, 오른쪽 빈 공간 전체에 오브젝트를 겹쳐 둡니다. */
+.hero__inner {
+  position: relative;
+  isolation: isolate;
+}
+
+.hero__slot {
   width: 100%;
-  height: var(--wave-h);
+  height: var(--wave-h); /* 예전 음파가 차지하던 높이 유지 */
   margin-top: clamp(20px, 3vw, 36px);
 }
 
-.wv {
-  position: relative;
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.wv i {
-  display: block;
-  width: 2px;
-  height: 100%;
-  border-radius: 1px;
-  background: var(--ink);
-  transform: scaleY(var(--s, 0.3));
-}
-
-.wv--pick {
-  flex: 0 0 8px;
-  z-index: 1;
-  cursor: pointer;
-  outline: 0;
-  transition: flex-basis 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-
-.wv--pick::before {
-  content: "";
+.hform {
   position: absolute;
-  inset: 0 -6px;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
 }
 
-.wv--pick:hover,
-.wv--pick:focus-within {
-  flex-basis: var(--open);
-  z-index: 5;
+.hform canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-.wv--pick .wv__bar {
-  flex: none;
-  width: 6px;
-  height: calc(var(--s, 0.3) * 100%);
-  background: var(--accent);
-  border-radius: 3px;
-  transform: none;
-  transition: opacity 0.2s ease;
-}
-
-.wv--pick:hover .wv__bar,
-.wv--pick:focus-within .wv__bar {
-  opacity: 0;
-}
-
-.wv__tag {
+.hform__disc {
   position: absolute;
   z-index: 2;
-  left: 50%;
-  top: 50%;
-  padding: 0 6px;
-  border-radius: 6px;
-  background: var(--paper);
-  font-size: 14px;
-  font-weight: 500;
-  color: var(--accent);
-  white-space: nowrap;
-  pointer-events: none;
-  transform: translate(-50%, calc(var(--s, 0.3) * var(--wave-h) * -0.5 - 30px));
-  transition: opacity 0.2s ease;
-}
-
-.wv--pick:hover .wv__tag,
-.wv--pick:focus-within .wv__tag {
-  opacity: 0;
-}
-
-/* 열린 카드: 이미지가 꽉 차고 아래에서 위로 검은 그라데이션 */
-.wv__panel {
-  position: absolute;
-  inset: 0;
-  overflow: hidden;
-  border-radius: 16px;
-  background: #d9d9d9;
-  opacity: 0;
-  visibility: hidden;
-  pointer-events: none;
-  transition: opacity 0.25s ease, visibility 0s linear 0.25s;
-}
-
-.wv--pick:hover .wv__panel,
-.wv--pick:focus-within .wv__panel {
-  opacity: 1;
-  visibility: visible;
-  pointer-events: auto;
-  transition: opacity 0.25s ease 0.12s, visibility 0s;
-}
-
-.wv__panel img,
-.wv__empty {
-  position: absolute;
+  left: 0;
   top: 0;
-  bottom: 0;
-  left: 50%;
-  width: var(--open); /* 카드가 넓어지는 동안 이미지가 늘어나지 않도록 */
-  max-width: none;
-  height: 100%;
-  transform: translateX(-50%);
-  object-fit: cover;
+  overflow: hidden;
+  border-radius: 3px;
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(0.92);
+  transition: transform 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+  box-shadow: 0 0 0 1px rgba(61, 56, 245, 0.55);
 }
 
-.wv__empty {
-  display: grid;
-  place-items: center;
-  font-family: var(--font-mono);
-  font-size: 13px;
-  color: #6b6c75;
+.hform__disc.is-on {
+  transform: translate(-50%, -50%) scale(1);
 }
 
-.wv__shade {
+.hform__disc img {
   position: absolute;
   inset: 0;
-  background: linear-gradient(to top, rgba(10, 10, 20, 0.88) 0, rgba(10, 10, 20, 0.55) 38%, rgba(10, 10, 20, 0) 72%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.4s ease;
 }
 
-.wv__text {
+.hform__disc img.is-on {
+  opacity: 1;
+}
+
+.hform__cap {
   position: absolute;
-  left: 50%;
-  bottom: 0;
-  width: var(--open);
-  padding: 0 32px 28px;
-  transform: translateX(-50%);
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  color: #fff;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  max-width: 250px;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.35s ease 0.05s, transform 0.5s cubic-bezier(0.23, 1, 0.32, 1) 0.05s;
 }
 
-.wv__text h2 {
-  font-size: clamp(1.7rem, 3vw, 2.6rem);
+.hform__cap.is-on {
+  opacity: 1;
+  transform: none;
+}
+
+.hform__cap i {
+  display: block;
+  width: 36px;
+  height: 1px;
+  margin-bottom: 14px;
+  background: var(--accent);
+}
+
+.hform__cap b {
+  display: block;
+  font-size: clamp(1.6rem, 2.4vw, 2.2rem);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.15;
+  line-height: 1.05;
+  letter-spacing: -0.045em;
+  color: var(--ink);
 }
 
-.wv__text p {
-  margin: 4px 0 14px;
-  max-width: 30em;
-  font-size: 15.5px;
-  line-height: 1.55;
-  color: rgba(255, 255, 255, 0.88);
+.hform__cap span {
+  display: block;
+  margin-top: 8px;
+  font-size: 14.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
   word-break: keep-all;
 }
 
-.wv__text a {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 22px;
-  border-radius: 999px;
-  background: #fff;
-  color: var(--ink);
-  font-size: 15px;
-  font-weight: 500;
-  transition: background 0.15s ease, color 0.15s ease;
-}
-
-.wv__text a:hover {
-  background: var(--accent);
-  color: #fff;
+.hform__sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
 }
 
 @media (max-width: 900px) {
-  .hero {
-    --open: min(270px, 74vw);
+  /* 모바일: 버튼 아래 흐름 안에 오브젝트를 둡니다. */
+  .hero__slot {
+    display: none;
   }
 
-  .hero {
-    --wave-h: calc(var(--open) * 3 / 4); /* 모바일은 4:3 */
+  .hform {
+    position: relative;
+    z-index: 0;
+    inset: auto;
+    width: 100%;
+    height: 440px;
+    margin-top: 20px;
   }
 
-  .wv i {
-    width: 1px;
+  .hform__cap {
+    width: 100%;
+    max-width: none;
+    text-align: center;
   }
 
-  .wv__tag {
-    font-size: 12px;
-  }
-
-  .wv__text {
-    padding: 0 20px 20px;
-  }
-
-  .wv__text p {
-    font-size: 14px;
+  .hform__cap i {
+    margin: 0 auto 10px;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .wv--pick,
-  .wv__panel,
-  .wv__bar,
-  .wv__tag {
+  .hform__disc,
+  .hform__cap,
+  .hform__disc img {
     transition: none;
   }
 }

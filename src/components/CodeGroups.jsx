@@ -3,12 +3,17 @@ import { asset } from "../utils/asset";
 import "./CodeGroups.css";
 
 // 코드를 "한 덩어리"가 아니라 기능 단위 묶음으로 보여주고, 묶음마다 출처(직접 작성 / AI 보완)를 표기합니다.
+// 출처 표기(AI 보완 강조 버튼 · 직접 작성/AI 보완 칩 · 개수 문구 · 코드 설명 문구)는 지금 숨겨 둡니다.
+// 다시 보이게 하려면 아래 값을 true 로 바꾸면 됩니다. (데이터의 ai 값과 codeCaption 은 그대로 남아 있습니다.)
+export const SHOW_AI_MARKS = false;
+
 export default function CodeGroups({ groups }) {
   const [showAi, setShowAi] = useState(false);
   const aiCount = groups.filter((g) => g.ai).length;
 
   return (
     <div className="cgs">
+      {SHOW_AI_MARKS && (
       <div className="cgs__bar">
         <button
           type="button"
@@ -23,6 +28,7 @@ export default function CodeGroups({ groups }) {
           코드 묶음 {groups.length}개 중 직접 작성 {groups.length - aiCount} · AI 보완 {aiCount}
         </p>
       </div>
+      )}
 
       {groups.map((g, i) => (
         <CodeGroup key={g.title} g={g} index={i} showAi={showAi} />
@@ -64,13 +70,13 @@ function CodeGroup({ g, index, showAi }) {
   };
 
   return (
-    <article className={`cg${g.ai && showAi ? " is-ai" : ""}`}>
+    <article className={`cg${SHOW_AI_MARKS && g.ai && showAi ? " is-ai" : ""}`}>
       <header className="cg__head">
         <h3>
           <span>{index + 1}</span>
           {g.title}
         </h3>
-        <span className={`chip ${g.ai ? "chip--ai" : "chip--ink"}`}>{g.ai ? "AI 보완" : "직접 작성"}</span>
+        {SHOW_AI_MARKS && <span className={`chip ${g.ai ? "chip--ai" : "chip--ink"}`}>{g.ai ? "AI 보완" : "직접 작성"}</span>}
       </header>
       <div className="cg__row">
         <div className="cg__panel">

@@ -103,31 +103,6 @@
   pointer-events: none;
 }
 
-.qs__wf {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  padding: 0 14px;
-}
-
-.qs__wf i {
-  flex: 1 1 0;
-  min-width: 0;
-  display: flex;
-  justify-content: center;
-  height: calc(var(--s, 0.3) * 100%);
-}
-
-.qs__wf i::before {
-  content: "";
-  display: block;
-  width: 2px;
-  height: 100%;
-  border-radius: 1px;
-  background: rgba(255, 255, 255, 0.24);
-}
-
 /* 일하는 방식 */
 .qs__t2 {
   grid-column: span 8;

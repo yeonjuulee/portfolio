@@ -4,8 +4,9 @@ import { TransitionLink as Link } from "../components/RouteWave";
 import { getProject, getNeighbors } from "../data/projects";
 import { useToast } from "../context/ToastContext";
 import ImagePlaceholder from "../components/ImagePlaceholder";
-import CodeGroups from "../components/CodeGroups";
+import CodeGroups, { SHOW_AI_MARKS } from "../components/CodeGroups";
 import ScreenViewer from "../components/ScreenViewer";
+import { asset } from "../utils/asset";
 import "./ProjectDetail.css";
 
 
@@ -221,19 +222,33 @@ export default function ProjectDetail() {
             <h2 id="code-title" className="detail__h2">
               핵심 코드
             </h2>
-            <p className="detail__hint">
-              {project.codeCaption || "기능 단위로 묶고, 묶음마다 직접 작성했는지 AI와 함께 작성했는지 표기했습니다."}
-            </p>
+            {SHOW_AI_MARKS && (
+              <p className="detail__hint">
+                {project.codeCaption || "기능 단위로 묶고, 묶음마다 직접 작성했는지 AI와 함께 작성했는지 표기했습니다."}
+              </p>
+            )}
             <CodeGroups groups={project.code} />
           </section>
         )}
 
-        {project.result && (
+        {(project.result || (project.resultImages && project.resultImages.length > 0)) && (
           <section className="detail__block" aria-labelledby="result-title">
             <h2 id="result-title" className="detail__h2">
               결과
             </h2>
-            <p className="detail__result">{project.result}</p>
+            {project.result && <p className={`detail__result${project.result.includes("\n") ? " detail__result--lines" : ""}`}>{project.result}</p>}
+            {project.resultImages && project.resultImages.length > 0 && (
+              <ul className="detail__gallery">
+                {project.resultImages.map((im) => (
+                  <li key={im.src}>
+                    <figure>
+                      <img src={asset(im.src)} alt={im.alt} loading="lazy" decoding="async" />
+                      {im.caption && <figcaption>{im.caption}</figcaption>}
+                    </figure>
+                  </li>
+                ))}
+              </ul>
+            )}
           </section>
         )}
 

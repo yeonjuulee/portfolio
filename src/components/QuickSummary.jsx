@@ -7,19 +7,6 @@ import { useToast } from "../context/ToastContext";
 import { asset } from "../utils/asset";
 import "./QuickSummary.css";
 
-
-const WN = 45; // 한 줄 소개 칸 음파 선 개수
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const noise = (j) => {
-  const s = Math.sin(j * 12.9898 + 4.1414) * 43758.5453;
-  return s - Math.floor(s);
-};
-const waveBase = (i, n) => {
-  const x = i / (n - 1);
-  const env = Math.pow(Math.max(0, 1 - Math.abs(x - 0.5) * 2), 0.8);
-  return Math.min(0.95, env * (0.45 + 0.55 * noise(Math.min(i, n - 1 - i))) + 0.1);
-};
-
 // 일하는 방식 네 단계(요약). 자세한 내용은 Approach 섹션과 같은 흐름입니다.
 const STEPS = [
   ["기획", "사용자와 목적을 먼저 정의한다"],
@@ -41,46 +28,6 @@ export default function QuickSummary({ onClose }) {
   };
 
   const panelRef = useRef(null);
-  const waveRef = useRef(null);
-
-  // 한 줄 소개 칸의 음파: 숨 쉬듯 움직이고, 마우스가 가까우면 해당 선이 솟아오릅니다.
-  useEffect(() => {
-    const el = waveRef.current;
-    if (!el) return undefined;
-    const tile = el.parentElement;
-    const bars = Array.from(el.children);
-    const cur = bars.map((_, i) => waveBase(i, WN));
-    cur.forEach((v, i) => bars[i].style.setProperty("--s", v.toFixed(3)));
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
-    let mx = -1;
-    let raf = 0;
-    const move = (e) => {
-      const r = tile.getBoundingClientRect();
-      mx = (e.clientX - r.left) / r.width;
-    };
-    const leave = () => {
-      mx = -1;
-    };
-    tile.addEventListener("pointermove", move);
-    tile.addEventListener("pointerleave", leave);
-    const frame = (now) => {
-      const t = now / 1000;
-      for (let i = 0; i < WN; i += 1) {
-        const x = i / (WN - 1);
-        const b = waveBase(i, WN);
-        const v = clamp(b + b * Math.sin(t * 1.5 + i * 0.55) * 0.14 + (mx >= 0 ? Math.exp(-(((x - mx) / 0.09) ** 2)) * 0.5 : 0), 0.06, 1);
-        cur[i] += (v - cur[i]) * 0.14;
-        bars[i].style.setProperty("--s", cur[i].toFixed(3));
-      }
-      raf = requestAnimationFrame(frame);
-    };
-    raf = requestAnimationFrame(frame);
-    return () => {
-      cancelAnimationFrame(raf);
-      tile.removeEventListener("pointermove", move);
-      tile.removeEventListener("pointerleave", leave);
-    };
-  }, []);
 
   useEffect(() => {
     const trigger = document.activeElement; // 닫을 때 포커스를 돌려줄 버튼
@@ -136,11 +83,6 @@ export default function QuickSummary({ onClose }) {
 
         <div className="qs__grid">
           <section className="qs__tile qs__t1" aria-label="한 줄 소개">
-            <div className="qs__wf" ref={waveRef} aria-hidden="true">
-              {Array.from({ length: WN }, (_, i) => (
-                <i key={i} />
-              ))}
-            </div>
             <h3>한 줄 소개</h3>
             <p className="qs__pitch">{profile.heroSub.join(" ")}</p>
           </section>
