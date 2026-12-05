@@ -125,7 +125,6 @@ export default function ProjectDetail() {
   };
 
   const specs = [
-    ["구분", project.categories.join(" · ")],
     ["역할", project.role],
     ["인원", project.team],
     ["기간", project.period],

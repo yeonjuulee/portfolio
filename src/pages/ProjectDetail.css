@@ -228,6 +228,7 @@
 }
 
 .pcard h3 {
+  word-break: keep-all;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -288,6 +289,8 @@
 
 .pcard--trouble dd {
   margin: 0;
+  white-space: pre-line;
+  word-break: keep-all;
   font-size: 17px;
   line-height: 1.8;
   color: var(--ink-2);
@@ -302,8 +305,9 @@
 }
 
 .detail__result {
-  max-width: 760px;
+  max-width: none;
   margin: 0;
+  word-break: keep-all;
   font-size: 17px;
   line-height: 1.8;
   white-space: pre-line;
@@ -463,6 +467,7 @@
 }
 
 .prow h3 {
+  word-break: keep-all;
   margin-bottom: 10px;
   font-size: clamp(1.15rem, 1.8vw, 1.4rem);
   font-weight: 500;
@@ -471,8 +476,8 @@
 }
 
 .prow p {
-  max-width: 820px;
   white-space: pre-line; /* 글 안의 \n 으로 줄을 나눌 수 있습니다 */
+  word-break: keep-all; /* 단어 중간에서 줄이 바뀌지 않게 합니다 */
   font-size: 17px;
   line-height: 1.85;
   color: var(--ink-2);
