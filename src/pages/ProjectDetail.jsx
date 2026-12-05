@@ -41,14 +41,34 @@ function ProcessTabs({ project }) {
       {tab === "plan" && hasPlan && (
         <div className="ptabs__list ptabs__plan" role="tabpanel" id="panel-plan" aria-labelledby="tab-plan">
           {project.planning.map((it, i) => (
-            <div className="prow" key={it.title}>
+            <div className="prow" key={`${it.tag}-${i}`}>
               <div className="prow__cat">
                 <span className="prow__no">{String(i + 1).padStart(2, "0")}</span>
                 <span className="prow__k">{it.tag}</span>
               </div>
               <div>
-                <h3>{it.title}</h3>
-                <p>{it.body}</p>
+                {/* 한 분류에 내용이 여러 개면 items: [{ title, body }, ...] 로 넣습니다. (title/body 하나만 넣어도 됩니다) */}
+                {(it.items || [{ title: it.title, body: it.body }]).map((sub) => (
+                  <div className="prow__item" key={sub.title}>
+                    <h3>{sub.title}</h3>
+                    {/* 순서는 제목 > 이미지 > 설명입니다. 이미지는 items 안에 images: [{ src, alt, caption }] 로 넣습니다. 누르면 원본이 새 탭에서 열립니다. */}
+                    {sub.images && sub.images.length > 0 && (
+                      <ul className={`prow__imgs prow__imgs--${Math.min(sub.images.length, 2)}`}>
+                        {sub.images.map((im) => (
+                          <li key={im.src}>
+                            <figure>
+                              <a href={asset(im.src)} target="_blank" rel="noreferrer" aria-label={`${im.alt} 크게 보기`}>
+                                <img src={asset(im.src)} alt={im.alt} loading="lazy" />
+                              </a>
+                              {im.caption && <figcaption>{im.caption}</figcaption>}
+                            </figure>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                    <p>{sub.body}</p>
+                  </div>
+                ))}
               </div>
             </div>
           ))}
