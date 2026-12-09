@@ -410,14 +410,6 @@ const allProjects = [
         fix: "화면 왼쪽에 챕터 점 7개를 두고, 누르면 해당 장면으로 이동하며 현재 위치도 보이게 했습니다.\n디자인은 밤 화면을 해치지 않게 작고 옅은 점으로 정했습니다.",
         result: "원하는 장면으로 한 번에 이동하고 진행 상황을 볼 수 있습니다.",
       },
-      {
-        title: "자가진단 결과가 조건에 따라 어긋난다",
-        tags: ["기획", "개발"],
-        problem: "질문 응답에 따라 A · B · 일반군으로 나누는 규칙이 화면 코드와 섞여,\n답하지 않은 단계로 건너뛰거나 로딩 타이머가 겹칠 수 있었습니다.",
-        cause: "판정 규칙과 화면 전환 코드가 한곳에 있어서, 규칙 순서와 이동 조건을 따로 확인하기 어려웠습니다.",
-        fix: "판정은 순수 함수로 분리하고, 답한 단계까지만 이동하도록 막고, 화면을 보여 줄 때마다 이전 타이머를 정리하게 했습니다.",
-        result: "A · B · G 3유형 판정까지 정상 동작합니다.",
-      },
     ],
     codeCaption: "핵심 코드 2개는 모두 AI를 활용해 작성했습니다.",
     code: [
@@ -454,6 +446,7 @@ const allProjects = [
       {
         title: "재생이 끝나기 전에도 다음 장면으로 넘어가기",
         ai: false,
+        video: "/video/code/oreum-transition.mp4",
         lines: [
           "// 1) 재생 중인지 판단: 이동이 60% 진행되면 다음 입력을 받는다",
           "function busy(now) {",
@@ -488,6 +481,7 @@ const allProjects = [
       {
         title: "확대해도 도트 크기가 유지되는 줌",
         ai: false,
+        video: "/video/code/oreum-zoom.mp4",
         lines: [
           "// story.js (요약): 도트 1개를 픽셀 1개로 저장한 작은 지도 (960×540 화면 ÷ 6px = 160×90)",
           "ZSRC.width = ZS.width = 160; ZSRC.height = ZS.height = 90;",

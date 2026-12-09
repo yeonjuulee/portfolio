@@ -88,9 +88,6 @@ function ProcessTabs({ project }) {
                   <div className="prow__item" key={it.title}>
                     <h3>
                       {it.title}
-                      {(it.tags || []).map((t) => (
-                        <Tag key={t} name={t} />
-                      ))}
                     </h3>
                     <div className="pcard--trouble prow__fix">
                       <dl>
@@ -124,9 +121,6 @@ function ProcessTabs({ project }) {
               <h3>
                 <span className="pcard__no">{String(i + 1).padStart(2, "0")}</span>
                 {it.title}
-                {(it.tags || []).map((t) => (
-                  <Tag key={t} name={t} />
-                ))}
               </h3>
               <dl>
                 {[

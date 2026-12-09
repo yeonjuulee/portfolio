@@ -1,10 +1,7 @@
-import { useSearchParams } from "react-router-dom";
 import { TransitionLink as Link } from "./RouteWave";
 import { projects } from "../data/projects";
 import ImagePlaceholder from "./ImagePlaceholder";
 import "./WorkList.css";
-
-const FILTERS = ["전체", "개발", "디자인", "기획"];
 
 // 이미지가 먼저 보이는 케이스 카드. 왼쪽/오른쪽 열을 엇갈려 계단식으로 배치합니다.: 이미지 → 이름 → 한 줄 설명 → 태그
 function WorkCard({ project, order }) {
@@ -53,14 +50,7 @@ function WorkCard({ project, order }) {
 }
 
 export default function WorkList() {
-  // 필터는 주소(?category=개발)에 저장해서 뒤로 가기·링크 공유에도 유지됩니다.
-  const [params, setParams] = useSearchParams();
-  const raw = params.get("category");
-  const filter = FILTERS.includes(raw) ? raw : "전체";
-  const setFilter = (f) => setParams(f === "전체" ? {} : { category: f }, { replace: true, preventScrollReset: true });
-  const match = (p, f) => f === "전체" || p.categories.includes(f);
-  const count = (f) => projects.filter((p) => match(p, f)).length;
-  const visible = projects.filter((p) => match(p, filter));
+  const visible = projects;
 
   return (
     <section id="work" className="section" aria-labelledby="work-title">
@@ -72,19 +62,6 @@ export default function WorkList() {
             </h2>
           </div>
 
-          <div className="work__filters" role="group" aria-label="작업물 분류">
-            {FILTERS.map((f) => (
-              <button
-                key={f}
-                type="button"
-                className={`work__filter${filter === f ? " is-on" : ""}`}
-                aria-pressed={filter === f}
-                onClick={() => setFilter(f)}
-              >
-                {f} <span>{count(f)}</span>
-              </button>
-            ))}
-          </div>
         </div>
 
         <div className="work__stairs">

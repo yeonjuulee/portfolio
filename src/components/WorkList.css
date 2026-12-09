@@ -189,6 +189,7 @@
 
 /* 사용한 AI 도구 칩: 글자색만 파랑, 배경은 흰색 */
 .work-card__tags .chip--ai {
+  border-color: #0b4fb3;
   background: #fff;
   color: #0b4fb3;
 }

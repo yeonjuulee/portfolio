@@ -108,8 +108,6 @@ const STEPS = [
   },
 ];
 
-const TOOLS = ["HTML / CSS", "JavaScript", "React", "p5.js", "Figma", "Git / GitHub", "AI 도구 (메인 · 보조)"];
-
 export default function Approach() {
   const rootRef = useRef(null);
   const headRef = useRef(null);
@@ -242,14 +240,6 @@ export default function Approach() {
           </ol>
         </div>
 
-        <div className="approach__tools">
-          <span>사용 도구</span>
-          <ul>
-            {TOOLS.map((t) => (
-              <li key={t}>{t}</li>
-            ))}
-          </ul>
-        </div>
       </div>
     </section>
   );

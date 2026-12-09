@@ -65,7 +65,6 @@ export default function Contact() {
 
         <div className="contact__bottom">
           <span>© 2026 {profile.name}. All rights reserved.</span>
-          <span className="contact__built">Built with React</span>
         </div>
       </div>
     </footer>
