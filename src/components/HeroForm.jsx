@@ -142,6 +142,17 @@ export default function HeroForm({ projects }) {
       return [G.cx + x * G.S * p, G.cy - yy * G.S * p];
     }
 
+    // 썸네일과 캡션은 "열려 있는(또는 열리는)" 프로젝트(hovL)에 맞춥니다.
+    // 다른 프로젝트로 옮겨 갈 때 새 내용이 이전 자리에 먼저 보이지 않도록, 이전 것이 닫힌 뒤 hovL 이 바뀔 때만 갈아 끼웁니다.
+    let painted = -1;
+    function paint() {
+      if (painted === hovL) return;
+      painted = hovL;
+      capEl.querySelector("b").textContent = items[hovL].name;
+      capEl.querySelector("span").textContent = SHORT[items[hovL].slug] || items[hovL].tagline;
+      discEl.querySelectorAll("img").forEach((im, j) => im.classList.toggle("is-on", j === hovL));
+    }
+
     function draw(now) {
       const dt = Math.min((now - last) / 1000, 0.05);
       last = now;
@@ -151,6 +162,7 @@ export default function HeroForm({ projects }) {
       const k = RM ? 1 : 1 - Math.exp(-dt * (on ? 10 : 14));
       gv += ((on ? 1 : 0) - gv) * k;
       if (hov >= 0 && hov !== hovL && gv < 0.03) hovL = hov; // 열린 쪽이 먼저 닫힌 뒤 다음 프로젝트가 열림
+      paint();
       const show = on && gv > 0.35;
       capEl.classList.toggle("is-on", show);
       discEl.classList.toggle("is-on", show);
@@ -233,11 +245,6 @@ export default function HeroForm({ projects }) {
       clearTimeout(intent);
       if (hov === i) return;
       hov = i;
-      if (i >= 0) {
-        capEl.querySelector("b").textContent = items[i].name;
-        capEl.querySelector("span").textContent = SHORT[items[i].slug] || items[i].tagline;
-        discEl.querySelectorAll("img").forEach((im, j) => im.classList.toggle("is-on", j === i));
-      }
       el.dataset.hov = i;
       sec.style.cursor = i >= 0 ? "pointer" : "";
       if (RM) {
