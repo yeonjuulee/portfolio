@@ -15,7 +15,7 @@ export default function About() {
 
   const rows = [
     ["이름", `${profile.name} (${profile.nameEn})`],
-    ["학교", `${profile.school} 재학`],
+    ["학교", `${profile.school} 졸업 예정`],
     ["전공", `${profile.major} · ${profile.minor}`],
     ["희망 직무", profile.role],
   ];
