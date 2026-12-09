@@ -14,7 +14,7 @@ import "./ProjectDetail.css";
 const TAG_CLASS = { 기획: "p", 디자인: "d", 개발: "v" };
 const Tag = ({ name }) => <span className={`tg tg--${TAG_CLASS[name] || "v"}`}>{name}</span>;
 
-// 메인 프로젝트: "기획 · 설계" / "트러블 슈팅" 두 탭 (projects.js 의 planning, trouble)
+// 메인 프로젝트: "기획 · 디자인 · 개발"(카드 분류에 따라 달라짐) / "트러블 슈팅" 두 탭 (projects.js 의 planning, trouble)
 function ProcessTabs({ project }) {
   const hasPlan = project.planning && project.planning.length > 0;
   const hasTrouble = project.trouble && project.trouble.length > 0;
@@ -22,7 +22,7 @@ function ProcessTabs({ project }) {
   if (!hasPlan && !hasTrouble) return null;
 
   const tabs = [
-    hasPlan && ["plan", "기획 · 설계"],
+    hasPlan && ["plan", [...new Set(project.planning.map((g) => g.tag))].join(" · ")], // 카드 분류(기획 · 디자인 · 개발)를 그대로 탭 이름으로 씁니다
     hasTrouble && ["trouble", "트러블 슈팅"],
   ].filter(Boolean);
 
@@ -229,13 +229,6 @@ export default function ProjectDetail() {
           {tabbed && <ProcessTabs key={project.slug} project={project} />}
         </section>
 
-        <section className="detail__block" aria-labelledby="screens-title">
-          <h2 id="screens-title" className="detail__h2">
-            화면 시안
-          </h2>
-          <ScreenViewer project={project} />
-        </section>
-
         {project.code && project.code.length > 0 && (
           <section className="detail__block" aria-labelledby="code-title">
             <h2 id="code-title" className="detail__h2">
@@ -249,6 +242,13 @@ export default function ProjectDetail() {
             <CodeGroups groups={project.code} />
           </section>
         )}
+
+        <section className="detail__block" aria-labelledby="screens-title">
+          <h2 id="screens-title" className="detail__h2">
+            화면 시안
+          </h2>
+          <ScreenViewer project={project} />
+        </section>
 
         {(project.result || (project.resultImages && project.resultImages.length > 0)) && (
           <section className="detail__block" aria-labelledby="result-title">
