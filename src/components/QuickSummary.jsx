@@ -14,7 +14,8 @@ const STEPS = [
   ["구현", "AI와 역할을 나눠 개발 효율을 높인다"],
   ["개선", "사용자 입장에서 직접 써보고 고친다"],
 ];
-const STACK = ["HTML / CSS", "JavaScript", "React", "p5.js", "Figma"];
+const STACK = ["HTML / CSS", "JavaScript", "React", "Figma"];
+const AI_TOOLS = ["Claude", "ChatGPT", "Gemini"];
 
 // "빠르게 보기" 모달. 닫기 버튼으로만 닫힙니다(배경 클릭/ESC로는 닫히지 않음).
 export default function QuickSummary({ onClose }) {
@@ -84,7 +85,13 @@ export default function QuickSummary({ onClose }) {
         <div className="qs__grid">
           <section className="qs__tile qs__t1" aria-label="한 줄 소개">
             <h3>한 줄 소개</h3>
-            <p className="qs__pitch">{profile.heroSub.join(" ")}</p>
+            <p className="qs__pitch">
+              사용자 공감에서 시작해
+              <br />
+              코드로 완성하는
+              <br />
+              웹 콘텐츠 제작자
+            </p>
           </section>
 
           <section className="qs__tile qs__t2">
@@ -100,6 +107,9 @@ export default function QuickSummary({ onClose }) {
             <ul className="qs__stack" aria-label="사용 기술">
               {STACK.map((t) => (
                 <li key={t}>{t}</li>
+              ))}
+              {AI_TOOLS.map((t) => (
+                <li key={t} className="qs__ai">{t}</li>
               ))}
             </ul>
           </section>

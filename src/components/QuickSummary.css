@@ -156,6 +156,14 @@
   font-size: 14px;
 }
 
+/* AI 도구는 파란색으로 기술 도구와 구분합니다 */
+.qs__stack li.qs__ai {
+  border-color: #b7d3fb;
+  background: #e8f1fe;
+  color: #0b4fb3;
+  font-weight: 500;
+}
+
 /* 대표 작업물: 이미지가 꽉 차고 아래에서 위로 검은 그라데이션 */
 .qs__t3 {
   grid-column: span 7;

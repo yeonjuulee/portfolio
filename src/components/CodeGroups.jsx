@@ -105,7 +105,20 @@ function CodeGroup({ g, index, showAi }) {
           </div>
         </div>
       </div>
-      {(g.why || g.limit) && (
+      {g.problem && g.fix && (
+        <div className="cg__pf">
+          <section>
+            <h4>문제</h4>
+            <p>{g.problem}</p>
+          </section>
+          <span className="cg__pf-arrow" aria-hidden="true">→</span>
+          <section>
+            <h4>해결</h4>
+            <p>{g.fix}</p>
+          </section>
+        </div>
+      )}
+      {!g.problem && (g.why || g.limit) && (
         <dl className="cg__notes">
           {g.why && (
             <div>

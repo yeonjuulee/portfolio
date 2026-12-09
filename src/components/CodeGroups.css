@@ -114,6 +114,55 @@
   color: var(--ink-2);
 }
 
+/* 문제(왼쪽) → 해결(오른쪽) */
+.cg__pf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: stretch;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.cg__pf section {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-md);
+  background: #fff;
+}
+
+.cg__pf h4 {
+  margin: 0 0 10px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.cg__pf p {
+  margin: 0;
+  white-space: pre-line;
+  word-break: keep-all;
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--ink-2);
+}
+
+.cg__pf-arrow {
+  align-self: center;
+  font-size: 22px;
+  color: var(--ink-2);
+}
+
+@media (max-width: 900px) {
+  .cg__pf {
+    grid-template-columns: 1fr;
+  }
+
+  .cg__pf-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
 @media (max-width: 640px) {
   .cg__notes > div {
     grid-template-columns: 1fr;
