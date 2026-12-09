@@ -86,7 +86,12 @@ function ProcessTabs({ project }) {
               <div>
                 {project.trouble.map((it) => (
                   <div className="prow__item" key={it.title}>
-                    <h3>{it.title}</h3>
+                    <h3>
+                      {it.title}
+                      {(it.tags || []).map((t) => (
+                        <Tag key={t} name={t} />
+                      ))}
+                    </h3>
                     <div className="pcard--trouble prow__fix">
                       <dl>
                         {[
@@ -165,7 +170,13 @@ export default function ProjectDetail() {
     ["역할", project.role],
     ["인원", project.team],
     ["기간", project.period],
-    ["사용 기술", project.stack.join(" · ")],
+    [
+      "사용 기술",
+      [
+        ...(project.ai || []).map((a) => <span key={a} className="detail__ai">{a}</span>),
+        ...project.stack,
+      ].reduce((acc, x, i) => (i ? [...acc, " · ", x] : [x]), []).map((x, i) => <Fragment key={i}>{x}</Fragment>),
+    ],
   ];
 
   // 탭이 있는 메인 프로젝트는 개요 → 탭(기획 · 설계 / 트러블 슈팅) → 결과, 그 밖에는 문제 → 해결 → 구현 과정 → 결과 한 흐름입니다.

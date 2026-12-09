@@ -70,7 +70,7 @@ function CodeGroup({ g, index, showAi }) {
   };
 
   return (
-    <article className={`cg${SHOW_AI_MARKS && g.ai && showAi ? " is-ai" : ""}`}>
+    <article className={`cg${SHOW_AI_MARKS && g.ai && showAi ? " is-ai" : ""}${g.video ? "" : " cg--novideo"}`}>
       <header className="cg__head">
         <h3>
           <span>{index + 1}</span>
@@ -85,25 +85,24 @@ function CodeGroup({ g, index, showAi }) {
           </pre>
         </div>
 
-        <div
-          className="cg__vid"
-          tabIndex={0}
-          role="button"
-          aria-label={`${g.title} 결과 영상 보기`}
-          onMouseEnter={start}
-          onMouseLeave={stop}
-          onFocus={(e) => e.currentTarget.matches(":focus-visible") && start()}
-          onBlur={stop}
-          onClick={tapToggle}
-        >
-          <div className="cg__frame">
-            {g.video ? (
+        {/* 영상이 없으면 영상 칸 없이 코드만 보여 줍니다. */}
+        {g.video && (
+          <div
+            className="cg__vid"
+            tabIndex={0}
+            role="button"
+            aria-label={`${g.title} 결과 영상 보기`}
+            onMouseEnter={start}
+            onMouseLeave={stop}
+            onFocus={(e) => e.currentTarget.matches(":focus-visible") && start()}
+            onBlur={stop}
+            onClick={tapToggle}
+          >
+            <div className="cg__frame">
               <video ref={ref} src={asset(g.video) + "#t=0.1"} style={g.peek ? { objectPosition: g.peek } : undefined} muted loop playsInline preload="metadata" />
-            ) : (
-              <p>결과 영상 준비 중</p>
-            )}
+            </div>
           </div>
-        </div>
+        )}
       </div>
       {g.problem && g.fix && (
         <div className="cg__pf">

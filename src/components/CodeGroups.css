@@ -200,6 +200,11 @@
   background: var(--ink);
 }
 
+/* 영상이 없는 코드는 폭을 전부 씁니다 */
+.cg--novideo .cg__panel {
+  flex: 1 1 auto;
+}
+
 .cg.is-ai .cg__panel {
   background: #17194a;
   box-shadow: inset 5px 0 0 var(--ai-on-dark);

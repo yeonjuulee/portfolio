@@ -33,7 +33,8 @@ const allProjects = [
     period: "2026.11 – 2026.12", // ※ 시작 시점(2026.11)은 임시 값입니다. 실제 날짜로 바꿔 주세요.
     year: "2026",
     status: "완료",
-    stack: ["HTML5", "CSS3", "JavaScript", "SVG"],
+    stack: ["HTML5", "CSS3", "JavaScript"],
+    ai: ["Claude", "Gemini", "ChatGPT"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "https://github.com/yeonjuulee/2026-bouquet", demo: "https://yeonjuulee.github.io/2026-bouquet/" },
     thumb: "/images/projects/bouquet/thumb.jpg", // 목록 카드(4:3)
     cover: "/images/projects/bouquet/cover.jpg", // 상세 페이지 대표 이미지(16:9)
@@ -147,22 +148,28 @@ const allProjects = [
     ],
     trouble: [
       {
-        title: "끊기지 않는 섹션 전환",
-        tags: ["개발"],
+        title: "섹션을 넘길 때 도화지가 남고 꽃 색이 깜빡인다",
+        tags: ["디자인", "개발"],
         problem: "canvas에서 bouquet로 넘어갈 때 도화지가 화면에 남은 채 꽃다발이 움직였습니다.\n또 안개꽃 색이 섹션 상태에 따라 한 번에 바뀌어, 이동하는 동안 흰색과 물든 색 사이를 깜빡였습니다.",
+        cause: "도화지와 꽃다발이 같은 순간에 움직이기 시작했고, 꽃잎 색은 \"지금 canvas 섹션인지\"에 따라 켜지고 꺼지는 방식이었습니다.\n꽃다발이 출발하는 첫 순간 섹션 상태가 잠깐 바뀌면서, 색이 켜졌다 꺼지기를 반복했습니다.",
         fix: "도화지가 먼저 서서히 투명해진 뒤 꽃다발이 출발하도록 순서를 나눴고, 돌아올 때는 꽃다발이 도착한 뒤 도화지가 나타나게 했습니다.\n꽃잎 색은 섹션 상태가 아니라 스크롤 위치에 연결해, canvas에서 멀어질수록 서서히 빠지고 가까워질수록 물들게 했습니다.\n흰 꽃잎 위에 색이 든 꽃잎을 겹쳐 두고 그 투명도만 바꿔, 꽃다발이 날아가는 동안 색이 자연스럽게 이어집니다.",
+        result: "canvas와 bouquet 사이를 오갈 때 도화지가 먼저 사라지고, 꽃 색이 날아가는 동안 서서히 빠지고 물들어 전환이 한 흐름으로 이어집니다.\nmemory에서 canvas로 올 때도 같은 방식으로 서서히 물듭니다.",
       },
       {
-        title: "화면이 움직일 때의 성능 개선",
+        title: "화면이 움직일 때 버벅인다",
         tags: ["개발"],
         problem: "CRT 효과와 흐림 효과가 걸린 SVG 위에서 애니메이션이 돌면,\n화면 전체를 매 프레임 다시 그려 버벅임이 생겼습니다.",
+        cause: "CRT 색 번짐과 흐림은 SVG 필터라서, 그 아래에서 무엇이든 움직이면 필터가 걸린 꽃다발 전체를 매 프레임 다시 계산합니다.\n눈에 잘 띄지 않는 꽃잎 흔들림도 같은 부담을 만들고 있었습니다.",
         fix: "카메라가 이동하는 동안에는 CRT 효과를 잠시 끄고 흐림 강도를 낮춰, 멈춘 뒤에 다시 켜지게 했습니다.\n항상 돌던 꽃잎 흔들림 애니메이션은 멈춰, 보이는 차이는 거의 없이 화면을 다시 그리는 부담을 줄였습니다.",
+        result: "섹션을 넘길 때의 끊김이 줄었고, 멈춘 화면에서는 CRT 효과가 그대로 보입니다.\n저사양 노트북에서는 화면을 다시 그리는 부담이 남아 있어 계속 확인하고 있습니다.",
       },
       {
-        title: "잘못 눌러도 레이어 순서가 바뀌지 않게",
-        tags: ["개발"],
+        title: "꽃잎을 잘못 누르면 만든 모양이 망가진다",
+        tags: ["기획", "개발"],
         problem: "캔버스에 가져온 꽃잎은 누른 조각이 항상 맨 앞으로 올라오게 만들었습니다.\n그런데 안개꽃 꽃잎은 크기가 작아, 크기를 조절하려고 누르다 잘못 눌러 뒤에 있는 큰 꽃이 선택되면\n그 꽃이 맨 앞으로 올라와 만들던 모양의 레이어 구조가 엉망이 되었습니다.",
+        cause: "누른 조각을 맨 앞으로 올리는 일반적인 편집 방식을 그대로 가져왔는데,\n꽃잎으로 모양을 쌓아 만드는 이 화면에서는 쌓은 순서 자체가 그림의 일부였습니다.",
         fix: "레이어 순서를 나중에 가져온 꽃일수록 위에 오도록, 가져온 순서로 고정했습니다.\n누르거나 옮겨도 순서가 바뀌지 않아, 잘못 눌러도 만든 모양이 그대로 유지됩니다.",
+        result: "작은 조각을 조절하다 뒤의 큰 조각을 잘못 눌러도 순서가 그대로라,\n다시 만들거나 위치를 전부 고칠 필요가 없습니다.",
       },
     ],
     result: "",
@@ -287,6 +294,7 @@ const allProjects = [
     year: "2026",
     status: "완료",
     stack: ["HTML5", "CSS3", "JavaScript"], // 실제 사용 기술로 교체
+    ai: ["Claude", "Gemini", "ChatGPT"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "https://github.com/yeonjuulee/oreum", demo: "https://yeonjuulee.github.io/oreum/" },
     thumb: "/images/projects/oreum/thumb.jpg", // 목록 카드(4:3) 이미지
     cover: "/images/projects/oreum/cover.jpg", // 상세 페이지 대표 이미지(16:9)
@@ -523,15 +531,59 @@ const allProjects = [
     slug: "nop",
     planning: [
       {
-        "title": "스크린샷 나열 대신 눌러 보는 시뮬레이션",
-        "tag": "기획",
-        "body": "앱 소개 페이지에 정적 스크린샷을 나열하면 '스캔 → 결과 → 상세'라는 사용 흐름이 한눈에 읽히지 않고,\n영상으로 대체하면 간판과 영수증 시나리오를 각각 촬영해야 해 제작 비용이 두 배가 됩니다.\n그래서 영상 대신 실제 앱처럼 눌러 볼 수 있는 시뮬레이션으로 소개하기로 했습니다."
+        tag: "기획",
+        items: [
+          {
+            title: "직관적인 브랜드 메타포",
+            body: "방한 외국인 관광객 대상 서비스라는 정체성과 핵심 기능인 '신호등 판독'을 결합해 메인 비주얼을 구성했습니다.",
+          },
+          {
+            title: "스크린샷 나열 대신 눌러 보는 시뮬레이션",
+            parts: [
+              { body: "앱 소개 페이지에 정적 스크린샷을 나열하면 '스캔 → 결과 → 상세'라는 사용 흐름이 한눈에 읽히지 않고,\n영상으로 대체하면 간판과 영수증 시나리오를 각각 촬영해야 해 제작 비용이 두 배가 됩니다.\n그래서 영상 대신 실제 앱처럼 눌러 볼 수 있는 시뮬레이션으로 소개하기로 했습니다." },
+              {
+                images: [{ src: "/images/projects/nop/plan-draft-list.jpg", alt: "화면을 나열해 구성한 초안: 간판 스캔과 영수증 스캔의 화면 여러 개가 한 페이지에 흩어져 있음", caption: "화면 나열 초안" }],
+                body: "초안은 화면을 그대로 나열하는 방식이었습니다.\n간판·영수증 스캔과 결과 화면이 한 페이지에 흩어져 있어 어디서부터 봐야 할지 알기 어렵고, 화면이 복잡해 보였습니다.",
+              },
+              {
+                images: [{ src: "/images/projects/nop/plan-live-ui.jpg", alt: "실제 UI를 웹사이트에 구현한 화면: 간판 스캔 버튼을 누르면 결과 화면과 위험도 신호등이 나타남", caption: "실제 UI로 구현한 최종 화면" }],
+                body: "실제 UI를 웹사이트에 직접 구현하자 버튼을 눌러 스캔 결과를 확인하는 흐름이 한 화면에 모여 직관성이 높아졌고, 화면도 훨씬 깔끔해졌습니다.",
+              },
+            ],
+          },
+        ],
       },
       {
-        "title": "로직과 표현을 나눈 구현",
-        "tag": "개발",
-        "body": "JS는 is-scanning → is-done → show-popup 클래스만 바꾸고 화면 전환은 CSS가 담당하게 했습니다.\n탭별 이미지 세트는 scanData 객체로 묶어, 시나리오가 늘어나도 데이터만 추가하면 되도록 했습니다.\nIntersectionObserver 2종(그래프용 threshold 1.0, 페이드인용 0.3)으로\nscroll 이벤트 리스너 없이 한 번만 실행하고, disconnect · unobserve로 정리했습니다.\n도넛 그래프의 수치는 data-rate 속성에 두고, JS가 stroke-dasharray로 변환해 데이터와 표현을 분리했습니다."
-      }
+        tag: "디자인",
+        items: [
+          {
+            title: "3D 틸트로 만든 입체적인 메인 비주얼",
+            images: [{ src: "/images/projects/nop/design-hero.jpg", alt: "NOP 메인 화면: 파란 지구 위에 휴대폰 목업 두 대가 기울어져 떠 있음", caption: "메인 비주얼" }],
+            body: "휴대폰 목업에 3D 틸트(Tilt) 효과를 적용해\n마치 우주 공간에 부유하는 듯한 입체감과 생동감을 더했습니다.",
+          },
+          {
+            title: "비주얼 중심의 직관적 UI",
+            body: "글로벌 사용자를 고려해 텍스트 설명을 최소화하고,\n그래픽과 실제 구동 화면 위주의 레이아웃을 설계했습니다.\n스크롤만으로 서비스의 핵심 가치를 빠르게 이해할 수 있도록 구성했습니다.",
+          },
+          {
+            title: "웹 접근성(WCAG)을 고려한 컬러 설계",
+            body: "심미성뿐만 아니라 저시력자 등 모든 사용자의 가독성을 보장하기 위해,\n웹 표준 명도 대비(Color Contrast) 기준을 충족하는 로열 블루(#2A57F2)와 텍스트 컬러 시스템을 적용했습니다.",
+          },
+        ],
+      },
+      {
+        tag: "개발",
+        items: [
+          {
+            title: "웹 기반 실시간 스캔 체험 구현",
+            body: "Gemini를 활용해 핵심 기능인 '실시간 스캔(간판·영수증)' UI를 웹 환경에서 직접 조작할 수 있도록 구현했습니다.\n단순한 소개를 넘어 방문자가 직접 버튼을 클릭하며 서비스의 작동 흐름을 직관적으로 체험할 수 있습니다.",
+          },
+          {
+            title: "로직과 표현을 나눈 구현",
+            body: "JS는 is-scanning → is-done → show-popup 클래스만 바꾸고 화면 전환은 CSS가 담당하게 했습니다.\n탭별 이미지 세트는 scanData 객체로 묶어, 시나리오가 늘어나도 데이터만 추가하면 되도록 했습니다.\nIntersectionObserver 2종(그래프용 threshold 1.0, 페이드인용 0.3)으로\nscroll 이벤트 리스너 없이 한 번만 실행하고, disconnect · unobserve로 정리했습니다.\n도넛 그래프의 수치는 data-rate 속성에 두고, JS가 stroke-dasharray로 변환해 데이터와 표현을 분리했습니다.",
+          },
+        ],
+      },
     ],
     trouble: [
       {
@@ -565,7 +617,7 @@ const allProjects = [
         "result": "hover 정지와 재개가 끊기지 않습니다.\n슬라이더가 화면 밖에서도 구동되는 점은 개선 과제로 남아 있습니다."
       }
     ],
-    categories: ["기획", "개발"],
+    categories: ["기획", "디자인", "개발"],
     featured: false,
     name: "NOP!",
     kind: "dev",
@@ -577,6 +629,7 @@ const allProjects = [
     year: "2026",
     status: "완료",
     stack: ["HTML5", "CSS3", "JavaScript", "VanillaTilt"],
+    ai: ["Claude", "Gemini"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "https://github.com/nfuoah/nop.", demo: "https://nfuoah.github.io/nop./" },
     thumb: "/images/projects/nop/thumb.jpg", // 썸네일 · 상세 대표 이미지
     screens: [
@@ -691,6 +744,7 @@ const allProjects = [
     year: "2026",
     status: "완료",
     stack: ["p5.js", "JavaScript"],
+    ai: ["Claude"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "", demo: "https://editor.p5js.org/lyj162424864/full/ZzQLdViCD" },
     thumb: "/images/projects/taptap/main.jpg", // 상세 페이지 대표 이미지
     screens: [
@@ -833,6 +887,7 @@ const allProjects = [
     year: "2026",
     status: "완료",
     stack: ["Unity", "C#"],
+    ai: ["Claude", "Gemini"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "", demo: "" },
     thumb: "/images/projects/fish-king/thumb-1600x1200.jpg", // 썸네일 · 상세 대표 이미지
     screens: [
@@ -958,6 +1013,7 @@ const allProjects = [
     year: "2026",
     status: "정리 중",
     stack: ["React", "JavaScript", "CSS3"],
+    ai: ["Claude", "Gemini"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "https://github.com/nfuoah/fruiting", demo: "https://nfuoah-github-io.onrender.com/" },
     thumb: "/images/projects/fruiting/thumb.jpg", // 썸네일 · 상세 대표 이미지
     video: "/video/Fruiting.mp4",
@@ -1055,6 +1111,7 @@ const allProjects = [
     year: "2026",
     status: "완료",
     stack: ["Vanilla JS", "HTML5", "CSS3"],
+    ai: ["Claude", "Gemini", "ChatGPT"], // 사용한 AI 도구 (Claude 가 항상 맨 앞)
     links: { github: "https://github.com/nfuoah/Lookback", demo: "https://nfuoah.github.io/Lookback/" },
     thumb: "/images/projects/lookback/thumb.jpg", // 썸네일 · 상세 대표 이미지
     video: "/video/Lookback.mp4",

@@ -8,7 +8,9 @@ const FILTERS = ["전체", "개발", "디자인", "기획"];
 
 // 이미지가 먼저 보이는 케이스 카드. 왼쪽/오른쪽 열을 엇갈려 계단식으로 배치합니다.: 이미지 → 이름 → 한 줄 설명 → 태그
 function WorkCard({ project, order }) {
-  const shown = project.stack.slice(0, 3);
+  // AI 도구가 먼저, 기술은 그 뒤. 칩이 한 줄을 넘지 않도록 기술 칩 수를 AI 개수만큼 줄입니다.
+  const ai = project.ai || [];
+  const shown = project.stack.slice(0, Math.min(3, Math.max(1, 4 - ai.length)));
   const rest = project.stack.length - shown.length;
 
   return (
@@ -32,6 +34,11 @@ function WorkCard({ project, order }) {
           <p>{project.tagline}</p>
 
           <ul className="work-card__tags" aria-label="분류와 사용 기술">
+            {ai.map((a) => (
+              <li key={a} className="chip chip--ai">
+                {a}
+              </li>
+            ))}
             {shown.map((s) => (
               <li key={s} className="chip">
                 {s}

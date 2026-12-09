@@ -178,4 +178,17 @@
   flex-wrap: wrap;
   gap: 6px;
   margin-top: 14px;
+  flex-wrap: nowrap;
+  overflow: hidden;
+}
+
+.work-card__tags .chip {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+/* 사용한 AI 도구 칩: 글자색만 파랑, 배경은 흰색 */
+.work-card__tags .chip--ai {
+  background: #fff;
+  color: #0b4fb3;
 }

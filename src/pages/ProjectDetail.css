@@ -307,6 +307,11 @@
   margin: 0;
 }
 
+.prow h3 .tg {
+  margin-left: 10px;
+  vertical-align: middle;
+}
+
 .prow__fix dl > div:last-child {
   border-bottom: 1px solid var(--line);
 }
@@ -598,4 +603,9 @@
   .ptabs__bar button:active {
     scale: none;
   }
+}
+
+/* 사용 기술 줄의 AI 도구 키워드: 글자색만 파랑 */
+.detail__ai {
+  color: #0b4fb3;
 }
