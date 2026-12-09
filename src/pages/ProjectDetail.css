@@ -302,6 +302,15 @@
   color: var(--ink-2);
 }
 
+/* 개선 줄 안에서 쓰는 문제 → 해결 목록 */
+.prow__fix dl {
+  margin: 0;
+}
+
+.prow__fix dl > div:last-child {
+  border-bottom: 1px solid var(--line);
+}
+
 .pcard--trouble .is-fix dt {
   color: var(--accent);
 }
@@ -515,6 +524,11 @@
 .prow__imgs--1 {
   grid-template-columns: minmax(0, 1fr);
   max-width: 800px; /* 두 장짜리와 같은 폭 */
+}
+
+/* 이미지를 가로로 넓게 두고 싶을 때: 항목에 wideImages: true (두 장씩 나란히) */
+.prow__imgs--wide {
+  max-width: 1000px;
 }
 
 .prow__imgs figure {

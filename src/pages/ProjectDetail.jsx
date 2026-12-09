@@ -1,11 +1,10 @@
-import { useState } from "react";
+import { Fragment, useState } from "react";
 import { Navigate, useParams } from "react-router-dom";
 import { TransitionLink as Link } from "../components/RouteWave";
 import { getProject, getNeighbors } from "../data/projects";
 import { useToast } from "../context/ToastContext";
 import ImagePlaceholder from "../components/ImagePlaceholder";
 import CodeGroups, { SHOW_AI_MARKS } from "../components/CodeGroups";
-import ScreenViewer from "../components/ScreenViewer";
 import { asset } from "../utils/asset";
 import "./ProjectDetail.css";
 
@@ -14,7 +13,8 @@ import "./ProjectDetail.css";
 const TAG_CLASS = { 기획: "p", 디자인: "d", 개발: "v" };
 const Tag = ({ name }) => <span className={`tg tg--${TAG_CLASS[name] || "v"}`}>{name}</span>;
 
-// 메인 프로젝트: "기획 · 디자인 · 개발"(카드 분류에 따라 달라짐) / "트러블 슈팅" 두 탭 (projects.js 의 planning, trouble)
+// 메인 프로젝트: 제작 과정은 "기획 · 디자인 · 개발 · 개선" 순서로 한 화면에 보여 줍니다. (projects.js 의 planning, trouble)
+// 개선 = trouble 항목(문제 → 해결). 기획 내용(planning)이 없는 프로젝트만 트러블 슈팅 탭으로 따로 보여 줍니다.
 function ProcessTabs({ project }) {
   const hasPlan = project.planning && project.planning.length > 0;
   const hasTrouble = project.trouble && project.trouble.length > 0;
@@ -22,8 +22,8 @@ function ProcessTabs({ project }) {
   if (!hasPlan && !hasTrouble) return null;
 
   const tabs = [
-    hasPlan && ["plan", [...new Set(project.planning.map((g) => g.tag))].join(" · ")], // 카드 분류(기획 · 디자인 · 개발)를 그대로 탭 이름으로 씁니다
-    hasTrouble && ["trouble", "트러블 슈팅"],
+    hasPlan && ["plan", [...new Set(project.planning.map((g) => g.tag)), ...(hasTrouble ? ["개선"] : [])].join(" · ")], // 카드 분류(기획 · 디자인 · 개발 · 개선)를 그대로 탭 이름으로 씁니다
+    hasTrouble && !hasPlan && ["trouble", "트러블 슈팅"],
   ].filter(Boolean);
 
   return (
@@ -52,30 +52,67 @@ function ProcessTabs({ project }) {
                   <div className="prow__item" key={sub.title}>
                     <h3>{sub.title}</h3>
                     {/* 순서는 제목 > 이미지 > 설명입니다. 이미지는 items 안에 images: [{ src, alt, caption }] 로 넣습니다. 누르면 원본이 새 탭에서 열립니다. */}
-                    {sub.images && sub.images.length > 0 && (
-                      <ul className={`prow__imgs prow__imgs--${Math.min(sub.images.length, 2)}`}>
-                        {sub.images.map((im) => (
-                          <li key={im.src}>
-                            <figure>
-                              <a href={asset(im.src)} target="_blank" rel="noreferrer" aria-label={`${im.alt} 크게 보기`}>
-                                <img src={asset(im.src)} alt={im.alt} loading="lazy" />
-                              </a>
-                              {im.caption && <figcaption>{im.caption}</figcaption>}
-                            </figure>
-                          </li>
-                        ))}
-                      </ul>
-                    )}
-                    <p>{sub.body}</p>
+                    {/* 이미지와 설명을 번갈아 넣고 싶으면 parts: [{ images, body }, ...] 를 씁니다. 이미지를 넓게 두려면 wideImages: true */}
+                    {(sub.parts || [{ images: sub.images, body: sub.body }]).map((blk, bi) => (
+                      <Fragment key={bi}>
+                        {blk.images && blk.images.length > 0 && (
+                          <ul className={`prow__imgs prow__imgs--${Math.min(blk.images.length, 2)}${sub.wideImages ? " prow__imgs--wide" : ""}`}>
+                            {blk.images.map((im) => (
+                              <li key={im.src}>
+                                <figure>
+                                  <a href={asset(im.src)} target="_blank" rel="noreferrer" aria-label={`${im.alt} 크게 보기`}>
+                                    <img src={asset(im.src)} alt={im.alt} loading="lazy" />
+                                  </a>
+                                  {im.caption && <figcaption>{im.caption}</figcaption>}
+                                </figure>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        {blk.body && <p>{blk.body}</p>}
+                      </Fragment>
+                    ))}
                   </div>
                 ))}
               </div>
             </div>
           ))}
+          {hasTrouble && (
+            <div className="prow">
+              <div className="prow__cat">
+                <span className="prow__no">{String(project.planning.length + 1).padStart(2, "0")}</span>
+                <span className="prow__k">개선</span>
+              </div>
+              <div>
+                {project.trouble.map((it) => (
+                  <div className="prow__item" key={it.title}>
+                    <h3>{it.title}</h3>
+                    <div className="pcard--trouble prow__fix">
+                      <dl>
+                        {[
+                          ["문제", it.problem],
+                          ["원인", it.cause],
+                          ["해결", it.fix, true],
+                          ["결과", it.result],
+                        ]
+                          .filter(([, v]) => v)
+                          .map(([k, v, em]) => (
+                            <div key={k} className={em ? "is-fix" : ""}>
+                              <dt>{k}</dt>
+                              <dd>{v}</dd>
+                            </div>
+                          ))}
+                      </dl>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
-      {tab === "trouble" && hasTrouble && (
+      {tab === "trouble" && hasTrouble && !hasPlan && (
         <ol className="ptabs__list" role="tabpanel" id="panel-trouble" aria-labelledby="tab-trouble">
           {project.trouble.map((it, i) => (
             <li className="pcard pcard--trouble" key={it.title}>
@@ -242,13 +279,6 @@ export default function ProjectDetail() {
             <CodeGroups groups={project.code} />
           </section>
         )}
-
-        <section className="detail__block" aria-labelledby="screens-title">
-          <h2 id="screens-title" className="detail__h2">
-            화면 시안
-          </h2>
-          <ScreenViewer project={project} />
-        </section>
 
         {(project.result || (project.resultImages && project.resultImages.length > 0)) && (
           <section className="detail__block" aria-labelledby="result-title">

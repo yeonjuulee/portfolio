@@ -63,7 +63,7 @@ export default function QuickSummary({ onClose }) {
     };
   }, []);
 
-  const featured = projects.filter((p) => p.featured);
+  const featured = projects.filter((p) => p.featured).sort((a, b) => (a.featuredOrder || 99) - (b.featuredOrder || 99)); // 대표 순서는 projects.js 의 featuredOrder
 
   return createPortal(
     <div className="qs" role="dialog" aria-modal="true" aria-labelledby="qs-title">

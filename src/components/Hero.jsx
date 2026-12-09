@@ -10,7 +10,7 @@ import "./Hero.css";
 export default function Hero() {
   const { notify } = useToast();
   const [quick, setQuick] = useState(false);
-  const featured = projects.filter((p) => p.featured);
+  const featured = projects.filter((p) => p.featured).sort((a, b) => (a.featuredOrder || 99) - (b.featuredOrder || 99)); // 대표 순서는 projects.js 의 featuredOrder
 
   // "#" 로 둔 링크는 준비 중 토스트만 띄웁니다.
   const soft = (url, label) => (e) => {
