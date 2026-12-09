@@ -76,10 +76,12 @@
   min-width: 720px;
   min-height: 0;
   box-sizing: border-box;
+  height: 100%;
   margin: 0;
   padding: 20px 22px;
-  overflow: auto; /* 코드가 영상 높이보다 길면 이 칸 안에서 위아래로 스크롤 */
-  scrollbar-color: rgba(255, 255, 255, 0.3) transparent;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(232, 233, 245, 0.28) transparent;
   background: transparent;
   color: #e8e9f5;
   font-family: var(--font-mono);
@@ -174,16 +176,16 @@
 
 /* ── 코드 패널 + 오른쪽 결과 영상 (호버 시 코드가 좁아지고 영상이 넓어짐) ── */
 /* grid-template-columns 는 fr↔% 전환이 보간되지 않아 모션이 없었으므로, flex-basis(%) 로 전환합니다. */
-/* 코드 칸과 영상 칸의 높이를 같게 고정합니다.
-   기준은 영상이 열렸을 때의 높이입니다(영상 칸 폭 = 전체의 70% - 8px, 비율 2558:1332). */
+/* 코드 칸과 영상 칸의 세로 길이를 Oreum 1번 핵심 코드(21줄) 높이로 고정합니다.
+   21줄 × 14.5px × 1.8 + 위아래 여백 40px = 588px. 코드가 더 길면 코드 칸 안에서 위아래로 스크롤합니다. */
 .cg {
-  container-type: inline-size;
+  --cg-h: calc(21 * 14.5px * 1.8 + 40px);
 }
 
 .cg__row {
   display: flex;
   gap: 16px;
-  height: calc((70cqw - 8px) * 1332 / 2558);
+  height: var(--cg-h);
 }
 
 .cg__panel {
@@ -288,7 +290,8 @@
   .cg__code {
     flex: 1 1 0;
     min-width: 0;
-    max-height: min(70vh, 460px);
+    height: auto;
+    max-height: var(--cg-h);
     padding: 18px;
   }
   .cg__vid {
